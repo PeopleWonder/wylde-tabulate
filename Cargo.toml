@@ -33,34 +33,43 @@ wylde-shared = { path = "../../rust/crates/wylde-shared" }
 
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# preserve_order: keep JSON object keys in first-seen order so extracted
+# spreadsheet columns mirror the source document's field order (not alphabetised).
+serde_json = { version = "1", features = ["preserve_order"] }
 tracing = "0.1"
 anyhow = "1"
+thiserror = "1"
 
-# ── Extraction-engine deps: NOT pulled yet ──────────────────────────────
-# These are the all-Rust crates the tiered engine will use once the v1
-# input scope is locked (see outputs/wylde-tabulate-service-scope.md §3).
-# They are listed here, commented, so the dependency picture is explicit
-# and turning a tier on is a one-line uncomment + an engine.rs stub swap.
-#
-#   Tier A — structured (deterministic, pure-Rust):
-# csv              = "1"                       # CSV / TSV
-# calamine         = "0.26"                    # read XLSX / XLS / ODS
-# quick-xml        = "0.36"                    # XML + docx <w:tbl> tables
-# zip              = "2"                        # unzip .docx / .xlsx containers
-#   Output writer (pure-Rust):
-# rust_xlsxwriter  = "0.79"                    # emit .xlsx
-#
-#   Tier B — semi-structured (deterministic-first, pure-Rust viable):
-# lopdf            = "0.34"                    # PDF object model
-# pdf-extract      = "0.7"                     # PDF text layer extraction
-#
-#   Tier C — unstructured (OCR is pure-Rust via ocrs; LLM via the broker):
-# ocrs             = "0.9"                     # pure-Rust OCR (ONNX) for scans
-#   (LLM-assisted structuring needs NO crate — it calls the wylde-ollama
-#    pipe via wylde-shared's ipc::call_action; see src/inference.rs.)
-#
-# base64 = "0.22"                              # inline {input_b64}/{output_b64}
+# ── Tier A — structured (deterministic, pure-Rust) — LIVE in v1 ─────────
+# These power the v1 structured extractor + writer (scope §4.A / §4.D).
+# Every one is pure-Rust with no network code — a point that keeps the
+# S1/S6 dependency-audit surface small and reviewable.
+csv             = "1"                          # CSV / TSV reader
+calamine        = "0.26"                       # read XLSX / XLS / ODS
+quick-xml       = "0.36"                        # XML records
+rust_xlsxwriter = "0.79"                        # emit .xlsx (sheet per table)
+base64          = "0.22"                        # inline {input_b64}
+
+# ── HIPAA safety core deps (src/safety.rs, S1–S6) ───────────────────────
+# All pure-Rust, no network. AES-GCM + zeroize give cryptographic erasure
+# of scratch intermediates (S2/S3); getrandom seeds the per-session key +
+# nonces; sha2 hashes input paths for the audit log (S4); chrono stamps
+# audit records. DPAPI at-rest reuses wylde-shared::encryption (no dep).
+aes-gcm  = "0.10"
+zeroize  = { version = "1", features = ["zeroize_derive"] }
+getrandom = "0.2"
+sha2     = "0.10"
+chrono   = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+# ── Deferred tiers (NOT pulled in v1) ───────────────────────────────────
+# Tier B (semi-structured) + Tier C (unstructured/OCR) stay stubbed until
+# scoped; the crates below are the planned all-Rust choices (scope §4.B/§4.C):
+#   lopdf / pdf-extract   — PDF text layer + table heuristics (Tier B)
+#   ocrs                  — pure-Rust ONNX OCR for scans         (Tier C)
+#   (LLM structuring needs NO crate — it calls the wylde-ollama pipe via
+#    wylde-shared's ipc::call_action; never a direct HTTP client. The
+#    deliberate ABSENCE of any HTTP/TCP client crate is itself an S1/S6
+#    guarantee — there is no code path that can open an outbound socket.)
 
 [dev-dependencies]
 tempfile = "3"

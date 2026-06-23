@@ -1,0 +1,4 @@
+Patient Name,DOB,Diagnosis,Visit Count,Active
+Jane Synthetic,2000-01-15,low back pain,3,true
+John Fictional,1985-07-02,cervical strain,1,false
+Sam Placeholder,1992-11-30,sciatica,7,true

@@ -20,6 +20,8 @@
 pub mod config;
 pub mod engine;
 pub mod inference;
+pub mod probe;
+pub mod safety;
 pub mod service;
 
 pub use service::{install, reset_for_tests, stop};

@@ -1,0 +1,5 @@
+[
+  { "name": "Jane Synthetic", "dob": "2000-01-15", "diagnosis": "low back pain" },
+  { "name": "John Fictional", "dob": "1985-07-02", "insurer": "ACME Health" },
+  { "name": "Sam Placeholder", "dob": "1992-11-30", "diagnosis": "sciatica" }
+]

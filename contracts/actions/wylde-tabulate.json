@@ -1,21 +1,26 @@
 {
   "service": "wylde-tabulate",
   "actions": [
-    "tabulate.extract",
     "tabulate.capabilities",
-    "tabulate.formats"
+    "tabulate.extract",
+    "tabulate.formats",
+    "tabulate.probe"
   ],
   "details": {
     "tabulate.extract": {
-      "doc": "Extract the data in a file into a spreadsheet. Payload: {input_path | (input_b64 + input_name), output_format?: \"xlsx\"|\"csv\", output_path?, mode?: \"auto\"|\"deterministic\"|\"assisted\", options?}. Reply: {output_path, output_format, tier_used, tables:[{name,rows,cols}], warnings, llm_used}. SCAFFOLD: returns not_implemented until the engine ships.",
+      "doc": "Extract the data in a file into a spreadsheet. Payload: {input_path | (input_b64 + input_name), output_format?: \"xlsx\"|\"csv\", output_path?, mode?: \"auto\"|\"deterministic\"|\"assisted\", options?}. Reply: {output_path, output_format, tier_used, format, tables:[{name,rows,cols}], extra_outputs, warnings, llm_used, needs_validation, audit_id, elapsed_ms}. v1 handles the STRUCTURED tier (csv/tsv/json/ndjson/xml/xlsx/xls/ods); semi/unstructured inputs return `unsupported`.",
+      "handler_module": "wylde_tabulate::service"
+    },
+    "tabulate.probe": {
+      "doc": "PHI-SAFE structure probe. Payload: {input_path | (input_b64 + input_name)}. Reply (STRUCTURE ONLY — never a cell value): {file_type, mime, tables_detected, tables:[{rows, cols, header_inferred, columns:[{header, type}]}], redaction_warning, audit_id}. The chiropractor runs this locally and reviews the headers (redacting any that are actually patient data) before sharing it.",
       "handler_module": "wylde_tabulate::service"
     },
     "tabulate.capabilities": {
-      "doc": "Declare what this service can do: the handling tiers, which input types each tier covers, supported output formats, and whether the brokered-LLM (assisted) tier is enabled. Reply: {status, tiers:{...}, output_formats, llm_enabled}.",
+      "doc": "Declare what this service can do: handling tiers + which input types each covers, output formats, whether the brokered-LLM tier is enabled, and the HIPAA posture flags (network_blocked, at_rest, audit) so the GUI can gate its picker and show the compliance state. Reply: {status, tiers, output_formats, llm_enabled, hipaa}.",
       "handler_module": "wylde_tabulate::service"
     },
     "tabulate.formats": {
-      "doc": "List accepted input file extensions and producible output formats. Reply: {input_extensions:[...], output_formats:[...]}.",
+      "doc": "List accepted input file extensions and producible output formats. Reply: {input_extensions:[...], deferred_extensions:[...], output_formats:[...]}.",
       "handler_module": "wylde_tabulate::service"
     }
   },

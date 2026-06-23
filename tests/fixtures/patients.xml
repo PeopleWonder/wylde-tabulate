@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<patients>
+  <patient><name>Jane Synthetic</name><dob>2000-01-15</dob><diagnosis>low back pain</diagnosis></patient>
+  <patient><name>John Fictional</name><dob>1985-07-02</dob><diagnosis>cervical strain</diagnosis></patient>
+  <patient><name>Sam Placeholder</name><dob>1992-11-30</dob><diagnosis>sciatica</diagnosis></patient>
+</patients>

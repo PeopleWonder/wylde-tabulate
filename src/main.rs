@@ -22,6 +22,7 @@ use wylde_shared::logging::configure_logging;
 use wylde_shared::manifest::ManifestWriter;
 
 use wylde_tabulate::config::Config;
+use wylde_tabulate::safety;
 
 const SERVICE_NAME: &str = "wylde-tabulate";
 
@@ -29,9 +30,35 @@ const SERVICE_NAME: &str = "wylde-tabulate";
 async fn main() -> Result<()> {
     // PHASE 1 — logging.
     configure_logging(Some(SERVICE_NAME), Level::INFO);
-    tracing::info!("wylde-tabulate: starting (scaffold; extract verb is stubbed)");
+    tracing::info!("wylde-tabulate: starting (v1: structured tier live; HIPAA safety core active)");
 
     let cfg = Config::get();
+
+    // PHASE 1.5 — HIPAA safety preflight (scope §1.2). This runs before the
+    // pipe opens, so nothing PHI-touching is reachable until it passes.
+    //
+    // S2: refuse to run if FDE is required but not attested. (If WYLDE_TABULATE_
+    // REQUIRE_FDE is unset — the default — this only warns.)
+    match safety::check_at_rest(cfg.require_fde, cfg.fde_attested) {
+        Ok(posture) => tracing::info!("wylde-tabulate: at-rest posture — {}", posture.detail),
+        Err(e) => {
+            tracing::error!("wylde-tabulate: refusing to start — {e}");
+            return Err(anyhow::anyhow!(e));
+        }
+    }
+    // S5: owner-only ACLs on the data + scratch dirs.
+    if let Err(e) = safety::lock_down_acls(&cfg.output_dir) {
+        tracing::warn!("wylde-tabulate: could not lock down output dir ACLs: {e}");
+    }
+    if let Err(e) = safety::lock_down_acls(&cfg.scratch_dir) {
+        tracing::warn!("wylde-tabulate: could not lock down scratch dir ACLs: {e}");
+    }
+    // S3: sweep any scratch session dirs orphaned by a prior crash.
+    match safety::sweep_scratch(&cfg.scratch_dir) {
+        Ok(n) if n > 0 => tracing::warn!("wylde-tabulate: swept {n} orphaned scratch session(s)"),
+        Ok(_) => {}
+        Err(e) => tracing::warn!("wylde-tabulate: scratch sweep failed: {e}"),
+    }
 
     // PHASE 2 — manifest (identity; runtime doc at
     // data/manifests/wylde-tabulate.json). Pipe-only liveness, port=None.
@@ -39,16 +66,17 @@ async fn main() -> Result<()> {
         SERVICE_NAME,
         None,
         "standard",
-        "Any file -> spreadsheet (.xlsx/.csv) extraction. SCAFFOLD: extract stubbed.",
+        "Any file -> spreadsheet (.xlsx/.csv) extraction. HIPAA-safe local PHI pipeline.",
         json!({
             "wylde_tabulate": {
                 "actions": [
                     "tabulate.extract",
+                    "tabulate.probe",
                     "tabulate.capabilities",
                     "tabulate.formats",
                 ],
                 "output_dir": cfg.output_dir.display().to_string(),
-                "status": "scaffold",
+                "status": "v1-structured",
             },
         }),
         Some("rust:wylde-tabulate"),
