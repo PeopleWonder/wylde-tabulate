@@ -1,0 +1,66 @@
+[package]
+name = "wylde-tabulate"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+authors = ["Wylde User"]
+# GPL-3.0-or-later: this service links the GPLv3 Wylde Core `wylde-shared`
+# crate, so it inherits the copyleft. The verbatim license text ships
+# beside this file as LICENSE.
+license = "GPL-3.0-or-later"
+description = "Standalone Wylde service: any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. SCAFFOLD ONLY — the extraction engine is stubbed pending input-scope decision."
+
+# Standalone workspace root: this repo lives inside the (git-ignored)
+# Wylde-release/Services/ bucket but is its OWN git repo and its OWN
+# Cargo workspace, so its (heavy parsing) deps never enter Core's lock
+# files. The empty table stops cargo from walking up and absorbing it
+# into another tree. Same posture as Services/wylde-images.
+[workspace]
+
+[[bin]]
+name = "wylde-tabulate"
+path = "src/main.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+# Core's shared IPC/manifest/logging crate, by path. The dependency
+# points INTO Core's source tree — the service depends on Core, never the
+# reverse, so Core's removability is unaffected (move this folder away and
+# Core still builds).
+wylde-shared = { path = "../../rust/crates/wylde-shared" }
+
+tokio = { version = "1", features = ["full"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = "0.1"
+anyhow = "1"
+
+# ── Extraction-engine deps: NOT pulled yet ──────────────────────────────
+# These are the all-Rust crates the tiered engine will use once the v1
+# input scope is locked (see outputs/wylde-tabulate-service-scope.md §3).
+# They are listed here, commented, so the dependency picture is explicit
+# and turning a tier on is a one-line uncomment + an engine.rs stub swap.
+#
+#   Tier A — structured (deterministic, pure-Rust):
+# csv              = "1"                       # CSV / TSV
+# calamine         = "0.26"                    # read XLSX / XLS / ODS
+# quick-xml        = "0.36"                    # XML + docx <w:tbl> tables
+# zip              = "2"                        # unzip .docx / .xlsx containers
+#   Output writer (pure-Rust):
+# rust_xlsxwriter  = "0.79"                    # emit .xlsx
+#
+#   Tier B — semi-structured (deterministic-first, pure-Rust viable):
+# lopdf            = "0.34"                    # PDF object model
+# pdf-extract      = "0.7"                     # PDF text layer extraction
+#
+#   Tier C — unstructured (OCR is pure-Rust via ocrs; LLM via the broker):
+# ocrs             = "0.9"                     # pure-Rust OCR (ONNX) for scans
+#   (LLM-assisted structuring needs NO crate — it calls the wylde-ollama
+#    pipe via wylde-shared's ipc::call_action; see src/inference.rs.)
+#
+# base64 = "0.22"                              # inline {input_b64}/{output_b64}
+
+[dev-dependencies]
+tempfile = "3"

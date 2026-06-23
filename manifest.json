@@ -1,0 +1,7 @@
+{
+  "name": "wylde-tabulate",
+  "description": "Any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. Removable sibling Service — Core works with or without it. SCAFFOLD: the extract verb returns not_implemented until the input scope is locked.",
+  "tier": "standard",
+  "enabled": false,
+  "pipe": "wylde-tabulate"
+}

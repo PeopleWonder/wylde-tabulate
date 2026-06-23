@@ -1,0 +1,23 @@
+{
+  "service": "wylde-tabulate",
+  "actions": [
+    "tabulate.extract",
+    "tabulate.capabilities",
+    "tabulate.formats"
+  ],
+  "details": {
+    "tabulate.extract": {
+      "doc": "Extract the data in a file into a spreadsheet. Payload: {input_path | (input_b64 + input_name), output_format?: \"xlsx\"|\"csv\", output_path?, mode?: \"auto\"|\"deterministic\"|\"assisted\", options?}. Reply: {output_path, output_format, tier_used, tables:[{name,rows,cols}], warnings, llm_used}. SCAFFOLD: returns not_implemented until the engine ships.",
+      "handler_module": "wylde_tabulate::service"
+    },
+    "tabulate.capabilities": {
+      "doc": "Declare what this service can do: the handling tiers, which input types each tier covers, supported output formats, and whether the brokered-LLM (assisted) tier is enabled. Reply: {status, tiers:{...}, output_formats, llm_enabled}.",
+      "handler_module": "wylde_tabulate::service"
+    },
+    "tabulate.formats": {
+      "doc": "List accepted input file extensions and producible output formats. Reply: {input_extensions:[...], output_formats:[...]}.",
+      "handler_module": "wylde_tabulate::service"
+    }
+  },
+  "note": "Declared copy. The authoritative contract is re-written to <WYLDE_ROOT>/data/contracts/actions/wylde-tabulate.json from the live registry at every boot."
+}
