@@ -1,7 +1,7 @@
 {
   "name": "wylde-tabulate",
-  "description": "Any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. Removable sibling Service — Core works with or without it. SCAFFOLD: the extract verb returns not_implemented until the input scope is locked.",
+  "description": "Any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. Removable sibling Service — Core works with or without it. v1: the deterministic STRUCTURED tier (csv/tsv/json/ndjson/xml/xlsx/xls/ods) is live behind the HIPAA safety core (S1-S6); semi/unstructured tiers return `unsupported`.",
   "tier": "standard",
-  "enabled": false,
+  "enabled": true,
   "pipe": "wylde-tabulate"
 }

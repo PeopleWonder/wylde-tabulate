@@ -11,9 +11,10 @@
 //! The extraction work is split into tiers (`engine`): deterministic
 //! pure-Rust parsers for structured/semi-structured inputs, and a
 //! **brokered**-LLM path (`inference`, via the `wylde-ollama` pipe — never
-//! direct Ollama) for unstructured inputs. The whole engine is **stubbed**
-//! in this scaffold; `tabulate.extract` returns `not_implemented` until the
-//! v1 input scope is locked.
+//! direct Ollama) for unstructured inputs. v1 ships the deterministic
+//! **structured** tier live (csv/tsv/json/ndjson/xml/xlsx/xls/ods);
+//! semi/unstructured inputs return `unsupported`, and the brokered-LLM tier
+//! is a clearly-marked, disabled-by-default stub.
 //!
 //! Removable sibling Service — Core works with or without it. See README.
 

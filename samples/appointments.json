@@ -1,0 +1,6 @@
+[
+  { "patient": "Jane Synthetic", "date": "2026-06-02", "provider": "Dr. Madeup", "service": "adjustment", "minutes": 30, "copay": 25 },
+  { "patient": "John Fictional", "date": "2026-06-03", "provider": "Dr. Invented", "service": "evaluation", "minutes": 45, "insurer": "ACME Health" },
+  { "patient": "Sam Placeholder", "date": "2026-06-04", "provider": "Dr. Madeup", "service": "adjustment", "minutes": 30, "copay": 25 },
+  { "patient": "Pat Example", "date": "2026-06-05", "provider": "Dr. Notional", "service": "x-ray review", "minutes": 20, "copay": 40 }
+]

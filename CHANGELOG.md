@@ -2,6 +2,29 @@
 
 All notable changes to this Service. Dates are absolute.
 
+## [Unreleased] — 2026-06-24 — feel-test enablement (branch `feat/tabulate-feeltest`)
+
+Makes v1 runnable for a live feel-test. **Not merged, not pushed.**
+
+### Changed
+- `manifest.json` → `enabled: true` so dynamic discovery spawns the service.
+  Description updated from the scaffold wording to the live-v1 wording.
+- **FDE gate is now warn-only and NEVER blocks startup** (`main.rs` PHASE 1.5).
+  The BAA/FDE legal gate is a non-factor — the vendor hands over locally-run
+  software and never accesses PHI — so an un-attested full-disk-encryption
+  posture is logged as a warning and the service continues. The *technical*
+  safeguards that actually protect PHI on the practice's machine stay fully ON:
+  app-level DPAPI encryption at rest (S2), encrypted + RAII-deleted scratch
+  (S2/S3), owner-only ACLs (S5), the fail-closed no-egress block (S1/S6, no
+  HTTP/TCP client is even linked), and per-op audit logging (S4).
+- Refreshed the stale `lib.rs` crate doc (engine is live, not stubbed).
+
+### Added
+- `samples/` — synthetic, no-PHI inputs for the feel-test
+  (`patient_intake.csv`, `appointments.json`, `billing.xlsx`) + a README.
+- `tests/samples_round_trip.rs` — probes + extracts every sample (also
+  validates the hand-authored `billing.xlsx` parses through calamine).
+
 ## [0.1.0] — 2026-06-23 — v1 (structured tier + HIPAA safety core)
 
 First functional release. The committed scaffold (@769b395) becomes a working
