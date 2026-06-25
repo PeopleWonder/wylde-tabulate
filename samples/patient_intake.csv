@@ -1,0 +1,6 @@
+Patient Name,DOB,Phone,Diagnosis,Visit Count,Last Visit,Active
+Jane Synthetic,2000-01-15,555-0100,low back pain,3,2026-05-02,true
+John Fictional,1985-07-02,555-0142,cervical strain,1,2026-04-18,false
+Sam Placeholder,1992-11-30,555-0188,sciatica,7,2026-06-09,true
+Pat Example,1978-03-22,555-0125,thoracic pain,2,2026-05-27,true
+Alex Notreal,2001-09-08,555-0170,whiplash,5,2026-06-15,false

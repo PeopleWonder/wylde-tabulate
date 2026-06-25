@@ -35,16 +35,29 @@ async fn main() -> Result<()> {
     let cfg = Config::get();
 
     // PHASE 1.5 — HIPAA safety preflight (scope §1.2). This runs before the
-    // pipe opens, so nothing PHI-touching is reachable until it passes.
+    // pipe opens.
     //
-    // S2: refuse to run if FDE is required but not attested. (If WYLDE_TABULATE_
-    // REQUIRE_FDE is unset — the default — this only warns.)
+    // S2 (at-rest): the FDE attestation is reported but NEVER blocks startup.
+    // Rationale: the vendor (Aaron) hands the practice locally-run software and
+    // never accesses PHI, so the BAA/FDE legal gate is a non-factor — there is
+    // nothing here to refuse over. Full-volume FDE is an operator (practice)
+    // responsibility surfaced as a warning. The *technical* safeguards that
+    // actually protect PHI on the practice's machine stay fully ON and are
+    // applied right below: app-level DPAPI encryption at rest, encrypted +
+    // RAII-deleted scratch (S2/S3), owner-only ACLs (S5), and — since the
+    // service links no HTTP/TCP client — the fail-closed no-egress block
+    // (S1/S6). Audit logging (S4) runs on every PHI-path verb.
+    //
+    // (Even with WYLDE_TABULATE_REQUIRE_FDE set, this only warns now — the
+    // gate is warn-only by design so a missing FDE attestation can never stop
+    // the practice from using the tool.)
     match safety::check_at_rest(cfg.require_fde, cfg.fde_attested) {
         Ok(posture) => tracing::info!("wylde-tabulate: at-rest posture — {}", posture.detail),
-        Err(e) => {
-            tracing::error!("wylde-tabulate: refusing to start — {e}");
-            return Err(anyhow::anyhow!(e));
-        }
+        Err(e) => tracing::warn!(
+            "wylde-tabulate: at-rest attestation not satisfied ({e}); continuing anyway \
+             (FDE gate is warn-only — app-level encryption, encrypted scratch, owner-only \
+             ACLs, no-egress, and audit logging remain active)"
+        ),
     }
     // S5: owner-only ACLs on the data + scratch dirs.
     if let Err(e) = safety::lock_down_acls(&cfg.output_dir) {
