@@ -7,6 +7,7 @@
 //!   * JSON / NDJSON           — `serde_json` (nested objects flattened)
 //!   * XML                     — `quick-xml` (dominant repeated record element)
 //!   * XLSX / XLS / ODS reshape — `calamine`
+//!
 //! and emits `.xlsx` (one sheet per table, `rust_xlsxwriter`) or `.csv` (one
 //! file per table, `csv`).
 //!
@@ -529,7 +530,7 @@ fn read_xml(bytes: &[u8]) -> Result<Vec<Table>, EngineError> {
         .map(|(n, _)| n.clone());
     let Some(record_name) = record_name else {
         // No repeated element — fall back to a flat key/value of leaf text.
-        return Ok(read_xml_flat(text)?);
+        return read_xml_flat(text);
     };
 
     // Pass 2: collect each record element's direct children + attributes.
@@ -698,7 +699,7 @@ fn read_workbook(bytes: &[u8]) -> Result<Vec<Table>, EngineError> {
         }
         let mut rows = Vec::with_capacity(range.height());
         for row in range.rows() {
-            rows.push(row.iter().map(|c| data_to_string(c)).collect::<Vec<_>>());
+            rows.push(row.iter().map(data_to_string).collect::<Vec<_>>());
         }
         if !rows.is_empty() {
             tables.push(Table {

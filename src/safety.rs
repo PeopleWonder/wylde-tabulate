@@ -320,10 +320,11 @@ pub fn sweep_scratch(root: &Path) -> std::io::Result<usize> {
     for entry in std::fs::read_dir(root)?.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name.starts_with("ses-") && entry.path().is_dir() {
-            if std::fs::remove_dir_all(entry.path()).is_ok() {
-                removed += 1;
-            }
+        if name.starts_with("ses-")
+            && entry.path().is_dir()
+            && std::fs::remove_dir_all(entry.path()).is_ok()
+        {
+            removed += 1;
         }
     }
     Ok(removed)

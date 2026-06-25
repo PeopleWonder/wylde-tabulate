@@ -198,7 +198,7 @@ fn is_date(s: &str) -> bool {
     }
     // Lengths look like a date (a 4-digit year somewhere, others 1-2 digits).
     let lens: Vec<usize> = parts.iter().map(|p| p.len()).collect();
-    let has_year = lens.iter().any(|&l| l == 4);
+    let has_year = lens.contains(&4);
     let others_ok = lens.iter().filter(|&&l| l != 4).all(|&l| (1..=2).contains(&l));
     has_year && others_ok
 }
