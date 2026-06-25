@@ -8,7 +8,7 @@ authors = ["Wylde User"]
 # crate, so it inherits the copyleft. The verbatim license text ships
 # beside this file as LICENSE.
 license = "GPL-3.0-or-later"
-description = "Standalone Wylde service: any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. SCAFFOLD ONLY — the extraction engine is stubbed pending input-scope decision."
+description = "Standalone Wylde service: any file -> spreadsheet (.xlsx/.csv) with the data extracted into it. v1: the deterministic STRUCTURED tier (csv/tsv/json/ndjson/xml/xlsx/xls/ods) is live behind the HIPAA safety core (S1-S6); semi/unstructured tiers return `unsupported`."
 
 # Standalone workspace root: this repo lives inside the (git-ignored)
 # Wylde-release/Services/ bucket but is its OWN git repo and its OWN
