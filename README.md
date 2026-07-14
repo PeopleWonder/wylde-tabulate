@@ -1,5 +1,18 @@
 # wylde-tabulate
 
+> **Designed for HIPAA compliance. Scrutiny is not only welcome, but desired.
+> This is not a guarantee and any use of this software is at your own risk.**
+>
+> The design intent is to make PHI handling *auditable*: extraction runs
+> **100% locally with no outbound-socket path** (S1/S6), disk intermediates
+> pass only through an **encrypted, RAII-deleted scratch** whose per-session
+> key is **zeroized on drop** (S2/S3), every PHI-path call is **audit-logged
+> exactly once with no cell content** (S4), and `tabulate.probe` characterizes
+> a document's structure **without reading a single cell value**. The S1–S6
+> controls are documented and unit-tested below. None of this certifies the
+> software or warrants any outcome — read the code, run the tests, and satisfy
+> the compliance gate before touching real patient data.
+
 A standalone **Wylde Service**: a user hands in a file and gets back a
 **spreadsheet** (`.xlsx` / `.csv`) with the data extracted into it.
 
